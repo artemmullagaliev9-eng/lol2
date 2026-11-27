@@ -23,10 +23,18 @@ jobs:
         with:
           gradle-version: 8.5
 
+      - name: Find project folder
+        run: |
+          echo "Files in repo:"
+          find . -not -path './.git/*' -type f | head -50
+          S=$(find . -name settings.gradle -not -path './.git/*' | head -1)
+          if [ -z "$S" ]; then echo "settings.gradle NOT FOUND in repo"; exit 1; fi
+          echo "DIR=$(dirname "$S")" >> $GITHUB_ENV
+
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon -p "$DIR"
 
       - uses: actions/upload-artifact@v4
         with:
           name: NexsusDLC-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
